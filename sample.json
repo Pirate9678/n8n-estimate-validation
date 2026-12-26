@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "id": "Q-01",
+      "estimated": 1200,
+      "actual": 1200
+    },
+    {
+      "id": "Q-02",
+      "estimated": 800,
+      "actual": 840
+    },
+    {
+      "id": "Q-03",
+      "estimated": 1500,
+      "actual": 1700
+    },
+    {
+      "id": "Q-04",
+      "estimated": 650,
+      "actual": null
+    }
+  ]
+}

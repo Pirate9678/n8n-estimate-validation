@@ -1,0 +1,159 @@
+{
+  "name": "Quote validation | Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-estimate-validation",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {
+          "allowedOrigins": "https://akshitchauhan.pages.dev"
+        }
+      },
+      "id": "080e85bc-8da1-4ce6-b7a2-e484d1baf2b3",
+      "name": "Receive batch",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "080e85bc-8da1-4ce6-b7a2-e484d1baf2b3"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const records = $input.first().json.body?.records;\nif (!Array.isArray(records) || !records.length || records.length > 25 ||\n    JSON.stringify(records).length > 16000 ||\n    records.some(r => !r || typeof r !== 'object' || Array.isArray(r) ||\n      Object.values(r).some(v => v !== null && typeof v === 'object'))) {\n  throw new Error('Expected 1 to 25 flat records, up to 16000 characters.');\n}\nreturn records.map(json => ({json}));"
+      },
+      "id": "7b68f3a6-0e87-4ae8-b4b3-5ad89bc56869",
+      "name": "Read records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map((r,i)=>({id:String(r.id??\"Q-\"+(i+1)),estimated:r.estimated??null,actual:r.actual??null}))};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "300bc534-9d6f-420e-8ee7-dca8009a611d",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map(r=>({...r,status:typeof r.estimated===\"number\"&&typeof r.actual===\"number\"&&Number.isFinite(r.estimated)&&Number.isFinite(r.actual)&&r.estimated>0&&r.actual>=0?\"Valid\":\"Review\"}))};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "60aa4681-a57f-4de8-94c0-5c822f85bcef",
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map(r=>({...r,variance_pct:r.status===\"Valid\"?((r.actual-r.estimated)/r.estimated*100):null}))};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "6f7df14c-361f-466c-93ed-e5e4c01f8da4",
+      "name": "Calculate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map(r=>{let valid=r.status===\"Valid\",ok=valid&&Math.abs(r.variance_pct)<=10;return {...r,status:ok?\"Accepted\":\"Review\",destination:ok?\"reconciled_preview\":\"human_review\",detail:valid?r.variance_pct.toFixed(1)+\"% variance\":\"Missing or invalid cost\"}})};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "b2e85e77-3c89-4c6e-bce1-d62681bfd6fc",
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1150,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Calculate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive batch": {
+      "main": [
+        [
+          {
+            "node": "Read records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read records": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "executionTimeout": 30
+  }
+}
