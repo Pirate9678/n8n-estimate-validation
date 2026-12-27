@@ -1,3 +1,5 @@
+// Runs the Code-node logic from workflow.json and webhook.json against
+// sample.json and checks both paths agree, including variance thresholds.
 const assert = require('node:assert/strict')
 const sample = require('./sample.json')
 const statuses = ["Accepted","Accepted","Review","Review"]
