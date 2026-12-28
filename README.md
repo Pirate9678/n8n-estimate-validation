@@ -2,6 +2,12 @@
 
 Calculate the signed percentage difference between actual and estimated costs. Accept values within ±10%, including the boundary. Missing or invalid amounts and larger differences require review. No invoice is modified.
 
+## Contents
+
+- [Run in n8n](#run-in-n8n)
+- [Run via HTTP](#run-via-http)
+- [Check the code](#check-the-code)
+
 ## Run in n8n
 
 1. Import **workflow.json** into a new n8n workflow.
