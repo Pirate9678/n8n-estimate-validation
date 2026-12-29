@@ -14,6 +14,8 @@ Calculate the signed percentage difference between actual and estimated costs. A
 2. Click **Execute workflow**. The manual trigger loads synthetic records. No credentials are needed.
 3. Open **Route** to see the results. To try other inputs, edit **Sample payload** and run again.
 
+With the included sample, expect two quotes accepted within tolerance and two sent for review, in that order.
+
 Manual Trigger → Sample payload → Normalize → Validate → Calculate → Route
 
 ## Run via HTTP
