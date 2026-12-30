@@ -2,6 +2,7 @@
 // sample.json and checks both paths agree, including variance thresholds.
 const assert = require('node:assert/strict')
 const sample = require('./sample.json')
+// Expected status for each sample quote, in order.
 const statuses = ["Accepted","Accepted","Review","Review"]
 function execute(flow,body) {
   let items = [{json:{body}}]
