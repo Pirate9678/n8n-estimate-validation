@@ -4,6 +4,8 @@ const assert = require('node:assert/strict')
 const sample = require('./sample.json')
 // Expected status for each sample quote, in order.
 const statuses = ["Accepted","Accepted","Review","Review"]
+// Walk the flow node by node, feeding each Code node's output
+// into the next, and return the final items.
 function execute(flow,body) {
   let items = [{json:{body}}]
   let node = flow.nodes[0]
