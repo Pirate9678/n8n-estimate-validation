@@ -19,6 +19,8 @@ function execute(flow,body) {
 const webhook = require('./webhook.json')
 const run = records=>execute(webhook,{records})
 const output = run(sample.records)
+// The webhook and manual entry points must produce identical
+// output for the same sample records.
 assert.deepEqual(output,execute(require('./workflow.json')))
 assert.deepEqual(output.map(x=>x.status), statuses)
 assert.throws(()=>run([]))
